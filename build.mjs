@@ -37,7 +37,6 @@ ${main}
       <p>Head office: 126 Dwarka Puri, Futi Koti, Indore (M.P.)</p>
       <p>ISO 9001:2015 certified. Operating as per the PSARA Act, 2005.<br>CIN: U74999MP2022PTC063747</p></div>
     <div><h2>Contact</h2><ul>
-      <li><a href="tel:+917317150220">0731-7150220</a></li>
       <li><a href="tel:+919752419001">+91 97524-19001</a></li>
       <li><a href="tel:+917812019009">+91 78120-19009</a></li>
       <li><a href="mailto:siflonsecurities@gmail.com">siflonsecurities@gmail.com</a></li></ul></div>
@@ -264,7 +263,6 @@ contact: page("contact", "Contact | Siflon Security Services",
     </form></div>
   <div><h2>Reach us</h2>
     <ul class="ticks">
-      <li><a href="tel:+917317150220">0731-7150220</a></li>
       <li><a href="tel:+919752419001">+91 97524-19001</a></li>
       <li><a href="tel:+917812019009">+91 78120-19009</a></li>
       <li><a href="mailto:siflonsecurities@gmail.com">siflonsecurities@gmail.com</a></li>
