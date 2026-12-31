@@ -1,5 +1,4 @@
 const EMAIL = "siflonsecurities@gmail.com";
-const WHATSAPP = "918610841767";
 
 const btn = document.querySelector(".menu-btn");
 const nav = document.querySelector("header nav");
@@ -14,7 +13,7 @@ if (btn) {
   });
 }
 
-// Forms have no server: they open the visitor's own email app or WhatsApp with the text filled in.
+// Forms have no server: they open the visitor's own email app with the text filled in.
 document.querySelectorAll("form[data-subject]").forEach((form) => {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -26,13 +25,8 @@ document.querySelectorAll("form[data-subject]").forEach((form) => {
     }
     const body = lines.join("\n");
     const status = form.querySelector("[role=status]");
-    if (e.submitter && e.submitter.value === "whatsapp") {
-      window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(form.dataset.subject + "\n" + body)}`, "_blank", "noopener");
-      status.textContent = "WhatsApp is opening. Press send there to reach us.";
-    } else {
-      location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(body)}`;
-      status.textContent = `Your email app should open now. Press send there. If nothing opens, write to ${EMAIL}.`;
-    }
+    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(body)}`;
+    status.textContent = `Your email app should open now. Press send there. If nothing opens, write to ${EMAIL}.`;
   });
 });
 
