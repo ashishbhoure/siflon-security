@@ -57,3 +57,42 @@ if (msg && q.has("posts")) {
   const n = (k) => String(parseInt(q.get(k), 10) || 0);
   msg.value = `Guard posts: ${n("posts")}\nHours to cover each day: ${n("cover")}\nShift length: ${n("shift")} hours\nEstimated guards on roster: ${n("roster")}`;
 }
+
+// Scroll reveals and number count-up. Content stays visible if this never runs.
+if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const countUp = (el) => {
+    const [, number, suffix] = el.textContent.match(/^(\d+)(\D*)$/) || [];
+    if (!number || +number > 1000) return; // a year should not count up
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / 1200);
+      el.textContent = Math.round(number * (1 - (1 - t) ** 3)) + suffix;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const seen = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      seen.unobserve(target);
+      if (target.matches(".facts li")) countUp(target.querySelector("b"));
+      target.classList.add("in");
+      // drop the classes afterwards so hover effects are not slowed
+      target.addEventListener("transitionend", function done(e) {
+        if (e.target !== target) return;
+        target.classList.remove("reveal", "in");
+        target.removeEventListener("transitionend", done);
+      });
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
+
+  const targets = "main section:not(.hero,.page-head) h2, .facts li, .register article, .split > figure, .split > div > p, .pairs > div, .cols li, .ticks li, .people article, .gallery figure, .branches > div, .planner, .clients-art";
+  document.querySelectorAll(targets).forEach((el) => {
+    if (el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it alone
+    const place = [...el.parentElement.children].indexOf(el);
+    el.style.setProperty("--d", `${(place % 6) * 70}ms`);
+    el.classList.add("reveal");
+    seen.observe(el);
+  });
+}

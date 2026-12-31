@@ -178,3 +178,29 @@ footer .legal{border-top:1px solid #2b3066;margin-top:36px;padding-top:18px;font
   @keyframes settle{from{transform:scale(1.07)}to{transform:scale(1)}}
   html{scroll-behavior:smooth}
 }
+
+/* motion: only for visitors who have not asked for less of it */
+@media screen and (prefers-reduced-motion:no-preference){
+  .hero h1,.hero h1 span,.hero .copy p,.hero .actions,.page-head h1,.page-head p{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+  .hero h1 span,.page-head p{animation-delay:.15s}
+  .hero .copy p{animation-delay:.3s}
+  .hero .actions{animation-delay:.42s}
+  @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+  .reveal{opacity:0;transform:translateY(22px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .6s ease var(--d,0s),transform .6s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+
+  /* the hazard stripe slides as the page scrolls */
+  @supports (animation-timeline:view()){
+    .stripe{animation:slide linear both;animation-timeline:view()}
+    @keyframes slide{from{background-position:0 0}to{background-position:203.6px 0}}
+  }
+
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(1px)}
+  nav a{transition:border-color .2s}
+  .photo img,.gallery img,.people img{transition:transform .35s ease,box-shadow .35s ease}
+  .photo img:hover,.gallery img:hover,.people img:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(12,15,46,.25)}
+  .register article{transition:background-color .25s,box-shadow .25s}
+  .register article:hover{background:var(--mist);box-shadow:-14px 0 0 var(--mist),14px 0 0 var(--mist),inset 0 -3px 0 var(--gold)}
+}
