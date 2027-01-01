@@ -208,6 +208,11 @@ training: page("training", "Training | Siflon Security Services",
     <div><dt>Security records</dt><dd>Maintaining registers and reports accurately.</dd></div>
     <div><dt>Drill and turnout</dt><dd>Discipline, bearing and a smart uniform.</dd></div>
   </dl></div></section>
+<section class="dark"><div class="wrap"><h2>Watch the drill</h2>
+  <div class="videos">
+    <figure><video controls playsinline preload="none" width="720" height="552" poster="assets/video/line-up.jpg" aria-label="Video of guards standing in a line"><source src="assets/video/line-up.mp4" type="video/mp4"></video><figcaption>Guards lined up</figcaption></figure>
+    <figure><video controls playsinline preload="none" width="720" height="940" poster="assets/video/march.jpg" aria-label="Video of security personnel marching"><source src="assets/video/march.mp4" type="video/mp4"></video><figcaption>Marching before fire training</figcaption></figure>
+  </div></div></section>
 <section><div class="wrap"><h2>From the training ground</h2>
   <div class="gallery">
     <figure><img src="assets/img/ceremonial.jpg" alt="Guards in ceremonial turbans standing in a row" loading="lazy"><figcaption>Ceremonial turnout</figcaption></figure>

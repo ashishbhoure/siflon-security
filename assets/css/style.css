@@ -204,3 +204,7 @@ footer .legal{border-top:1px solid #2b3066;margin-top:36px;padding-top:18px;font
   .register article{transition:background-color .25s,box-shadow .25s}
   .register article:hover{background:var(--mist);box-shadow:-14px 0 0 var(--mist),14px 0 0 var(--mist),inset 0 -3px 0 var(--gold)}
 }
+
+.videos{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.videos figure{flex:1 1 300px;max-width:460px}
+.videos video{width:100%;height:auto;display:block;background:#000}

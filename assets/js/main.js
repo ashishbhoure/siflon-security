@@ -96,3 +96,25 @@ if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-
     seen.observe(el);
   });
 }
+
+// Only one video plays at a time.
+document.addEventListener("play", (e) => document.querySelectorAll("video").forEach((v) => v !== e.target && v.pause()), true);
+
+// Play a video while the mouse is over it. Muted, because browsers block sound without a click.
+document.querySelectorAll(".videos video").forEach((video) => {
+  let byHover = false;
+  video.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse" || !video.paused) return; // phones use the play button
+    video.muted = true;
+    video.loop = true;
+    byHover = true;
+    video.play().catch(() => (byHover = false));
+  });
+  video.addEventListener("pointerleave", () => {
+    if (byHover) video.pause();
+    byHover = false;
+  });
+  // a click or unmute means the visitor has taken over: leave it playing
+  video.addEventListener("pointerdown", () => (byHover = false));
+  video.addEventListener("volumechange", () => { if (!video.muted) byHover = false; });
+});

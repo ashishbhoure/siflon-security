@@ -1,3 +1,5 @@
 _site/
 # full-size originals stay on this computer
 assets/img/* *.png
+# camera originals stay on this computer
+assets/vedios/
