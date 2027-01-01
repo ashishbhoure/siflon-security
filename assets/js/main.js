@@ -37,8 +37,8 @@ document.querySelectorAll("form[data-subject]").forEach((form) => {
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...fields, access_key: "0f4a8c25-b508-457e-a79a-3294b422a35f", subject: form.dataset.subject, from_name: "Siflon website" }),
+        headers: { Accept: "application/json" },
+        body: new URLSearchParams({ ...fields, access_key: "0f4a8c25-b508-457e-a79a-3294b422a35f", subject: form.dataset.subject, from_name: "Siflon website" }),
         signal: AbortSignal.timeout(15000),
       });
       const result = await response.json();
