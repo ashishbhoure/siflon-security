@@ -16,6 +16,13 @@ if (btn) {
 // Forms are emailed to us by Web3Forms (web3forms.com), so no server of our own is needed.
 // The access key is meant to be public. The mail goes to whichever address the key was made with.
 // If that fails, the visitor can still send the same details from their own email app.
+// Headings used in the email, in place of the short field names.
+const LABELS = {
+  Name: "Full name", Company: "Company / premises", Phone: "Phone number", Mobile: "Mobile number",
+  Site: "Site location", Services: "Services required", Message: "Requirement details",
+  Work: "Position applied for", Location: "Preferred location", Experience: "Experience",
+};
+
 document.querySelectorAll("form[data-subject]").forEach((form) => {
   const trap = Object.assign(document.createElement("input"), { name: "botcheck", tabIndex: -1, autocomplete: "off" });
   trap.style.display = "none"; // people never see it; spam bots fill it in
@@ -28,8 +35,12 @@ document.querySelectorAll("form[data-subject]").forEach((form) => {
     const fields = {};
     for (const key of new Set(data.keys())) {
       const value = data.getAll(key).filter(Boolean).join(", ");
-      if (value && key !== "botcheck") fields[key] = value;
+      if (value && key !== "botcheck") fields[LABELS[key] || key] = value;
     }
+    fields["Received on"] = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " IST";
+    // e.g. "Security service enquiry: Ravi Sharma, ABC Industries"
+    const who = [data.get("Name"), data.get("Company") || data.get("Work")].filter(Boolean).join(", ");
+    const subject = `${form.dataset.subject}: ${who}`;
     const status = form.querySelector("[role=status]");
     const button = form.querySelector("[type=submit]");
     button.disabled = true;
@@ -38,7 +49,7 @@ document.querySelectorAll("form[data-subject]").forEach((form) => {
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { Accept: "application/json" },
-        body: new URLSearchParams({ ...fields, access_key: "09362b16-454f-48fb-a531-c6c845be02f2", subject: form.dataset.subject, from_name: "Siflon website" }),
+        body: new URLSearchParams({ ...fields, access_key: "09362b16-454f-48fb-a531-c6c845be02f2", subject, from_name: "Siflon Security Website" }),
         signal: AbortSignal.timeout(15000),
       });
       const result = await response.json();
@@ -48,7 +59,7 @@ document.querySelectorAll("form[data-subject]").forEach((form) => {
     } catch {
       const body = Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n");
       const link = Object.assign(document.createElement("a"), {
-        href: `mailto:${EMAIL}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(body)}`,
+        href: `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
         textContent: "send it from your email app",
       });
       status.replaceChildren("Sorry, that could not be sent. Please ", link, " or call +91 97524-19001.");
