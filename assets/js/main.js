@@ -13,35 +13,36 @@ if (btn) {
   });
 }
 
-// Forms are emailed to us by FormSubmit (formsubmit.co), so no server of our own is needed.
+// Forms are emailed to us by Web3Forms (web3forms.com), so no server of our own is needed.
+// The access key is meant to be public. The mail goes to whichever address the key was made with.
 // If that fails, the visitor can still send the same details from their own email app.
 document.querySelectorAll("form[data-subject]").forEach((form) => {
-  const trap = Object.assign(document.createElement("input"), { name: "_honey", tabIndex: -1, autocomplete: "off" });
+  const trap = Object.assign(document.createElement("input"), { name: "botcheck", tabIndex: -1, autocomplete: "off" });
   trap.style.display = "none"; // people never see it; spam bots fill it in
   form.append(trap);
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = new FormData(form);
-    if (data.get("_honey")) return;
+    if (data.get("botcheck")) return;
     const fields = {};
     for (const key of new Set(data.keys())) {
       const value = data.getAll(key).filter(Boolean).join(", ");
-      if (value && key !== "_honey") fields[key] = value;
+      if (value && key !== "botcheck") fields[key] = value;
     }
     const status = form.querySelector("[role=status]");
     const button = form.querySelector("[type=submit]");
     button.disabled = true;
     status.textContent = "Sending...";
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...fields, _subject: form.dataset.subject, _template: "table" }),
+        body: JSON.stringify({ ...fields, access_key: "0f4a8c25-b508-457e-a79a-3294b422a35f", subject: form.dataset.subject, from_name: "Siflon website" }),
         signal: AbortSignal.timeout(15000),
       });
       const result = await response.json();
-      if (String(result.success) !== "true") throw new Error(result.message);
+      if (!result.success) throw new Error(result.message);
       form.reset();
       status.textContent = "Thank you. Your details have been sent, and we will contact you.";
     } catch {
