@@ -13,20 +13,46 @@ if (btn) {
   });
 }
 
-// Forms have no server: they open the visitor's own email app with the text filled in.
+// Forms are emailed to us by FormSubmit (formsubmit.co), so no server of our own is needed.
+// If that fails, the visitor can still send the same details from their own email app.
 document.querySelectorAll("form[data-subject]").forEach((form) => {
-  form.addEventListener("submit", (e) => {
+  const trap = Object.assign(document.createElement("input"), { name: "_honey", tabIndex: -1, autocomplete: "off" });
+  trap.style.display = "none"; // people never see it; spam bots fill it in
+  form.append(trap);
+
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = new FormData(form);
-    const lines = [];
+    if (data.get("_honey")) return;
+    const fields = {};
     for (const key of new Set(data.keys())) {
       const value = data.getAll(key).filter(Boolean).join(", ");
-      if (value) lines.push(`${key}: ${value}`);
+      if (value && key !== "_honey") fields[key] = value;
     }
-    const body = lines.join("\n");
     const status = form.querySelector("[role=status]");
-    location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(body)}`;
-    status.textContent = `Your email app should open now. Press send there. If nothing opens, write to ${EMAIL}.`;
+    const button = form.querySelector("[type=submit]");
+    button.disabled = true;
+    status.textContent = "Sending...";
+    try {
+      const response = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...fields, _subject: form.dataset.subject, _template: "table" }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const result = await response.json();
+      if (String(result.success) !== "true") throw new Error(result.message);
+      form.reset();
+      status.textContent = "Thank you. Your details have been sent, and we will contact you.";
+    } catch {
+      const body = Object.entries(fields).map(([k, v]) => `${k}: ${v}`).join("\n");
+      const link = Object.assign(document.createElement("a"), {
+        href: `mailto:${EMAIL}?subject=${encodeURIComponent(form.dataset.subject)}&body=${encodeURIComponent(body)}`,
+        textContent: "send it from your email app",
+      });
+      status.replaceChildren("Sorry, that could not be sent. Please ", link, " or call +91 97524-19001.");
+    }
+    button.disabled = false;
   });
 });
 
